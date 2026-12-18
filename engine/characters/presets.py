@@ -69,3 +69,24 @@ nara = CharacterSpec(
     ratio=1.07,
     band=(1.03, 1.11),
 )
+
+# Channel cast around Nara (own names and looks, not the NoCodeHack trio).
+# Bimo: the doubter. Deadpan joker in a coral knit hat.
+bimo = CharacterSpec(
+    "Bimo", "knit", skin="#e8b48a", body="#1f8a70", clothes="#fff0ca", hat="#ff6f59",
+    ratio=1.07, band=(1.03, 1.11), expression="neutral",
+)
+# Raka: the rival. Confident, sensible-looking, bald, brick red with dark trim.
+raka = CharacterSpec(
+    "Raka", "plain", skin="#f2c9a0", body="#b8322a", clothes="#2b2b3a",
+    ratio=1.06, band=(1.02, 1.10), expression="smile",
+)
+# Sari and Odi: villagers.
+sari = CharacterSpec(
+    "Sari", "swept", skin="#ffe3cc", body="#3d7ad6", clothes="#ffd34d", hair="#c46a2b",
+    ratio=1.08, band=(1.04, 1.12),
+)
+odi = CharacterSpec(
+    "Odi", "curl", skin="#d9a477", body="#6b8f2a", clothes="#f4e3c1", hair="#2a1d14",
+    ratio=1.06, band=(1.02, 1.10), expression="neutral",
+)
