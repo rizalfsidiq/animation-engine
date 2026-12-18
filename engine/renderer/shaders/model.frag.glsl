@@ -19,7 +19,7 @@ vec3 face(vec3 V,vec3 n,float nv){
     float mask=smoothstep(.27,.31,p.y+.043*p.x);
     vec3 c=mix(palette[slot+1],vec3(.788,.786,.922),mask);
     float alarm=mood==2?1.:0.;
-    c=mix(c,palette[slot+6],.46*exp(-sq((q.x-.285)*11.)-sq((q.y+.132)*19.)));
+    if(v!=17.)c=mix(c,palette[slot+6],.46*exp(-sq((q.x-.285)*11.)-sq((q.y+.132)*19.)));
     float e=sign(p.x);
     float side=p.x<0.?-1.:1.;
     if(v==0.){
@@ -350,6 +350,14 @@ void main(){
         vec3 strip=mix(mix(vec3(1.39,1.159,.758),vec3(1.73,1.051,.419),dawn),vec3(.574,1.23,1.84),storm);
         float intensity=k==4?smoothstep(.081,.16,nv):1.;
         col=mix(col,strip,rimGain*line*intensity*(k==4?.91:k==8?.63:.87));
+    }
+    // Hood style: a neon edge in the character's own glow colour (the cheek slot); values above 1 feed the bloom.
+    if(k>=4&&k<=7&&v==17.){
+        vec3 neon=palette[slot+6];
+        float fres=pow(1.-nv,3.2);
+        float tube=smoothstep(.06,.0,abs(nv-.12));
+        col=mix(col,neon*1.6,sat(.85*fres+.9*tube));
+        col+=neon*(.35+.5*storm)*fres;
     }
     vec3 haze=mix(mix(air,vec3(1.,.745,.671),dawn*.69),vec3(.157,.261,.489),storm);
     haze=mix(haze,mix(vec3(.614,.645,1.),vec3(.214,.245,.521),storm),snowShade*.91);
