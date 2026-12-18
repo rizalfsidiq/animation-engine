@@ -352,7 +352,7 @@ void main(){
         col=mix(col,strip,rimGain*line*intensity*(k==4?.91:k==8?.63:.87));
     }
     // Hood style: a neon edge in the character's own glow colour (the cheek slot); values above 1 feed the bloom.
-    if(k>=4&&k<=7&&v==17.){
+    if((k>=4&&k<=7||k==17)&&palette[slot].x==17.){
         vec3 neon=palette[slot+6];
         float fres=pow(1.-nv,3.2);
         float tube=smoothstep(.06,.0,abs(nv-.12));

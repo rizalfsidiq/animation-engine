@@ -453,8 +453,18 @@ def pose(
         knee = (thigh + ankle) * 0.5 + A @ V(
             0.033 * d, 0, 0.081 + max(0.0, L - np.linalg.norm(thigh - ankle)) * 0.59
         )
-        m.leg(ankle, knee, thigh, d, 0.06 if who == 17 else 0.029)
-        if who == 4:
+        if who == 17:
+            # Hood style: trouser legs, a little wider at the hip, and a chunky white sneaker.
+            m.leg(ankle + up * 0.07, knee, thigh, 1, 0.128, taper=0.2)
+            m.ball(ankle + up * 0.07, 0.126, 8, 1, n=12, m=8)
+            mid = (foot + toe) / 2 + footA @ V(0, 0, -0.02)
+            m.ball(mid + up * 0.1, (0.16, 0.1, 0.24), 13, 0, footA, 17, 11)
+            m.ball(mid + up * 0.026, (0.17, 0.03, 0.255), 13, 0, footA, 17, 9)
+        else:
+            m.leg(ankle, knee, thigh, d, 0.029)
+        if who == 17:
+            pass  # the sneaker is drawn above
+        elif who == 4:
             m.ball((foot + toe) / 2 + up * 0.089, (0.123, 0.058, 0.21), 15, 4, footA @ rot(d * 0.31), 17, 11)
             m.ball(toe + up * 0.144, 0.073, 7, slot)
             m.ball(foot + footA @ V(0.028 * d, 0.145, 0.081), (0.113, 0.041, 0.087), 7, slot, footA)
@@ -471,6 +481,15 @@ def pose(
             else body(d * (w + 0.136), 0.036 + 0.05 * sin(5 * t + d), 0.094)
         )
         bend = V(0.108 * d, -0.18 if hand[1] > hip[1] + 0.3 else -0.02, -0.127)
-        m.leg(sh, (sh + hand) / 2 + B @ bend, hand, d, 0.055 if who == 17 else 0.032)
-        mitten(m, hand, sh, d, B, 1.35 if who == 17 else 1.0)
+        if who == 17:
+            # Hoodie sleeves in the hood colour, a touch wider at the shoulder.
+            m.leg(hand - unit(hand - sh) * 0.07, (sh + hand) / 2 + B @ bend, sh, slot, 0.09, k=17, taper=0.25)
+        else:
+            m.leg(sh, (sh + hand) / 2 + B @ bend, hand, d, 0.032)
+        if who == 17:
+            # Round dark fists with a small thumb, like the head.
+            m.ball(hand, 0.108, 8, 1, n=13, m=9)
+            m.ball(hand + B[:, 0] * (-0.075 * d) + B[:, 2] * 0.06, 0.05, 8, 1, n=9, m=7)
+        else:
+            mitten(m, hand, sh, d, B)
     return head, H

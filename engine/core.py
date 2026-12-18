@@ -129,7 +129,7 @@ class Mesh:
         p = lathe([r, r], [0, np.linalg.norm(direction)], n)
         self.add(p @ align(direction).T + a, k, c)
 
-    def leg(self, a, joint, b, side, r=0.029):
+    def leg(self, a, joint, b, side, r=0.029, k=8, taper=0.0):
         t = np.linspace(0, 1, 17)[:, None]
         bend = joint - (a + b) * 0.5
         path = a + t * (b - a) + 4 * t * (1 - t) * bend
@@ -138,7 +138,8 @@ class Mesh:
         z = np.cross(x, axis)
         ang = np.linspace(0, 2 * pi, 15)[None, :, None]
         n = x[:, None, :] * np.sin(ang) + z[:, None, :] * np.cos(ang)
-        self.add(path[:, None, :] + r * n, 8, side, n=n)
+        rad = r * (1 + taper * (t - 0.5))[:, :, None]
+        self.add(path[:, None, :] + rad * n, k, side, n=n)
 
     def box(self, p, size, k, c=0, R=eye3):
         q = cube * size
