@@ -30,7 +30,7 @@ def _palette(m, cast):
     for j, (spec, expression) in enumerate(m.materials):
         data[j, 0] = (
             _STYLES.index(spec.style),
-            _EXPRESSIONS.index(expression),
+            _EXPRESSIONS.index(expression) + 0.9 * min(1.0, getattr(m, "talk", {}).get(j, 0.0)),
             cast.index(spec) + 1 if spec in cast else 0,
         )
         data[j, 1:] = [
@@ -98,6 +98,25 @@ def _hood(m, head, H, slot, t):
         top = head + H @ V(0.17 * d, -0.48, 0.28)
         m.rod(top, top + H @ V(0.02 * d, -0.34, 0.06 + 0.02 * sin(t * 3 + d)), 0.018, 7, slot, 6)
         m.ball(top + H @ V(0.02 * d, -0.36, 0.07), 0.032, 7, slot, n=8, m=6)
+
+
+def lipsync(words, who, t):
+    """Mouth opening (0..1) and a speaking envelope (0..1) for `who` at time t, from word times.
+
+    Each word opens and closes once per syllable (vowel groups); the envelope eases in and out around the lines."""
+    import re
+
+    opening, env = 0.0, 0.0
+    for w in words:
+        if w.get("who") != who:
+            continue
+        s, e = w["s"], w["e"]
+        env = max(env, min(1.0, (t - s + 0.35) / 0.35, (e + 0.5 - t) / 0.5))
+        if s <= t < e:
+            n = max(1, len(re.findall(r"[aeiouy]+", w["w"].lower())))
+            x = (t - s) / max(e - s, 0.05)
+            opening = max(opening, abs(sin(pi * n * x)) ** 0.7 * (0.55 + 0.45 * min(1.0, (e - s) / (0.12 * n))))
+    return opening, max(0.0, env)
 
 
 def mitten(m, hand, elbow, d, B, scale=1.0):
@@ -201,8 +220,19 @@ def pose(
     hands=None,
     id=None,
     expression=None,
+    talk=0.0,
+    speaking=0.0,
 ):
+    """`talk` opens the mouth (0..1, per syllable, see lipsync); `speaking` (0..1) drives talking gestures."""
     who, slot = _material(m, spec, expression)
+    if talk > 0:
+        m.talk[slot] = max(m.talk.get(slot, 0.0), float(talk))
+    if who == 17:
+        # Hood style never stands frozen: slow head drift, breathing nods, and a nod on the beat while talking.
+        ph = sum(map(ord, id or spec.name)) % 97 * 0.37
+        turn = turn + 0.07 * sin(0.83 * t + ph) + 0.035 * sin(2.1 * t + 2 * ph) + 0.05 * speaking * sin(2.7 * t + ph)
+        nod = nod + 0.035 * sin(1.27 * t + ph) + 0.06 * speaking * sin(5.3 * t + ph) + 0.05 * talk
+        lean = lean + 0.02 * sin(0.61 * t + ph)
     o = np.asarray(o)
     A = rot(yaw)
     B = A @ roll(bank) @ tilt(lean)
@@ -480,6 +510,12 @@ def pose(
             if hands is not None and hands[i] is not None
             else body(d * (w + 0.136), 0.036 + 0.05 * sin(5 * t + d), 0.094)
         )
+        if who == 17 and (hands is None or hands[i] is None):
+            ph = sum(map(ord, id or spec.name)) % 97 * 0.37
+            hand = hand + B @ V(0.03 * sin(1.1 * t + ph + d), 0.04 * sin(1.7 * t + ph * d), 0.05 * sin(0.8 * t + d))
+            if speaking > 0 and d == 1:
+                talkhand = body(d * (w + 0.22), 0.5 + 0.1 * sin(3.1 * t + ph), 0.38 + 0.06 * sin(2.3 * t))
+                hand = lerp(hand, talkhand, speaking)
         bend = V(0.108 * d, -0.18 if hand[1] > hip[1] + 0.3 else -0.02, -0.127)
         if who == 17:
             # Hoodie sleeves in the hood colour, a touch wider at the shoulder.

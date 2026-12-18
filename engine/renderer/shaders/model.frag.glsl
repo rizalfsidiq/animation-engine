@@ -4,6 +4,7 @@ flat in float seedValue;
 uniform vec3 palette[162];
 uniform bool trace;
 int slot,mood;
+float talk;
 float v;
 out vec4 color;
 uniform vec3 pads[40];
@@ -88,6 +89,7 @@ void main(){
     slot=(k>=4&&k<=7||k==17)?9*int(seedValue):0;
     v=(k>=4&&k<=7)?palette[slot].x:seedValue;
     mood=int(palette[slot].y);
+    talk=fract(palette[slot].y)/.9;
     vec3 V=normalize(eye-P),n=normalize(N);
     if(k==3&&gl_FrontFacing)discard;
     if(k==20||k==21||k==25){

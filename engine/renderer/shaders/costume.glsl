@@ -3,7 +3,10 @@ vec3 hoodFace(vec2 p,vec3 c){
     vec2 q=vec2(abs(p.x),p.y);
     float side=sign(p.x);
     vec3 white=vec3(1.25,1.25,1.3),pupilInk=vec3(.035,.03,.05),tongue=vec3(.96,.42,.55);
-    float open=mood==2?1.18:mood==3?.5:mood==5?.08:mood==6?.88:1.;
+    // Each character blinks on its own clock (phase from its cast index).
+    float bl=fract(sec*.29+palette[slot].z*.371);
+    bool blink=mood==5||(mood!=2&&bl<.03);
+    float open=blink?.08:mood==2?1.18:mood==3?.5:mood==6?.88:1.;
     vec2 e=(q-vec2(.158,.02))/vec2(.122,.142*open);
     float lid=mood==4?.42:mood==0?.62:mood==3?.25:2.;
     float lidLine=.142*open*(lid-1.)+.25*(q.x-.158)*(mood==4?1.:mood==6?-1.:0.);
@@ -13,12 +16,19 @@ vec3 hoodFace(vec2 p,vec3 c){
         if(length(pp*vec2(1.,.9))<.064*min(open+.35,1.))c=pupilInk;
         if(length(pp-vec2(-.02,.026))<.018)c=white;
     }
-    if(mood==5&&abs(q.y-.01+2.2*(q.x-.152)*(q.x-.152))<.012&&abs(q.x-.152)<.09)c=white;
+    if(blink&&abs(q.y-.01+2.2*(q.x-.152)*(q.x-.152))<.012&&abs(q.x-.152)<.09)c=white;
     float bs=mood==4?-.32:mood==6||mood==2?.3:mood==3?-.12:.08;
     float by=.2+(mood==2?.05:0.)+(mood==5?-.02:0.);
     if(bar(q,vec2(.075,by+bs*.0),vec2(.225,by+bs*.15+.012))<.014)c=white;
     vec2 m=p-vec2(0.,-.175);
-    if(mood==1){
+    if(talk>.04){
+        // Talking: an open mouth whose height follows the syllables; smiling moods keep a wider grin.
+        float h=.018+.075*talk,wd=mood==1?.09:.07;
+        vec2 d=(m-vec2(0.,-.3*h))/vec2(wd,h);
+        float r=length(d);
+        if(r<1.32)c=white;
+        if(r<1.){c=vec3(.3,.04,.09);if(d.y<-.35)c=tongue;}
+    }else if(mood==1){
         float y=m.y+.01-3.2*m.x*m.x;
         if(abs(m.x)<.115&&m.y<.025&&y>-.07+0.*m.x){if(m.y<.03)c=white;if(m.y<-.025&&abs(m.x)<.07)c=tongue;}
         if(abs(m.x)<.115&&m.y>.025)c=c;
