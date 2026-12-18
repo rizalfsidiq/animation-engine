@@ -56,3 +56,16 @@ ren = CharacterSpec(
 skier, guest, fur, gunner, mayor, owner, waiter, baker, driver, flat, bowler, brim = [
     CharacterSpec(name, name, expression="neutral") for name in _STYLES[:12]
 ]
+
+# Nara: maskot channel (fakta & sains). Ungu-emas, rambut disisir, selempang emas, selalu penasaran.
+nara = CharacterSpec(
+    "Nara",
+    "swept",
+    skin="#ffe0c2",
+    body="#5b2d8e",
+    clothes="#f2b632",
+    hair="#2a1838",
+    hat="#f2b632",
+    ratio=1.07,
+    band=(1.03, 1.11),
+)
