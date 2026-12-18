@@ -345,7 +345,7 @@ void main(){
     if(k==52)col+=vec3(1.57,.82,.162);
     float radius=length(P-burst);
     float spill=flash*exp(-radius*.174)*(.79+.61*sat(dot(n,normalize(burst-P))));
-    col+=vec3(2.61,1.22,.243)*spill*(k==3?.045:k==4?.41:k<20?.66:1.);
+    col+=vec3(2.61,1.22,.243)*spill*(k==3?.045:k==4?(v==17.?.06:.41):k<20?.66:1.);
     if(k>=4&&k<=16){
         vec3 strip=mix(mix(vec3(1.39,1.159,.758),vec3(1.73,1.051,.419),dawn),vec3(.574,1.23,1.84),storm);
         float intensity=k==4?smoothstep(.081,.16,nv):1.;
