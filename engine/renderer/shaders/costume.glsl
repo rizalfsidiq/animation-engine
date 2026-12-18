@@ -1,3 +1,39 @@
+// Hood style: a plain dark head with big white eyes, black pupils, white brows and a white/pink mouth.
+vec3 hoodFace(vec2 p,vec3 c){
+    vec2 q=vec2(abs(p.x),p.y);
+    float side=sign(p.x);
+    vec3 white=vec3(1.25,1.25,1.3),pupilInk=vec3(.035,.03,.05),tongue=vec3(.96,.42,.55);
+    float open=mood==2?1.18:mood==3?.5:mood==5?.08:mood==6?.88:1.;
+    vec2 e=(q-vec2(.158,.02))/vec2(.122,.142*open);
+    float lid=mood==4?.42:mood==0?.62:mood==3?.25:2.;
+    float lidLine=.142*open*(lid-1.)+.25*(q.x-.158)*(mood==4?1.:mood==6?-1.:0.);
+    if(dot(e,e)<1.&&(q.y-.02)<lidLine+.142*open){
+        c=white;
+        vec2 pp=p-vec2(side*.146+.012,.008-.01*open);
+        if(length(pp*vec2(1.,.9))<.064*min(open+.35,1.))c=pupilInk;
+        if(length(pp-vec2(-.02,.026))<.018)c=white;
+    }
+    if(mood==5&&abs(q.y-.01+2.2*(q.x-.152)*(q.x-.152))<.012&&abs(q.x-.152)<.09)c=white;
+    float bs=mood==4?-.32:mood==6||mood==2?.3:mood==3?-.12:.08;
+    float by=.2+(mood==2?.05:0.)+(mood==5?-.02:0.);
+    if(bar(q,vec2(.075,by+bs*.0),vec2(.225,by+bs*.15+.012))<.014)c=white;
+    vec2 m=p-vec2(0.,-.175);
+    if(mood==1){
+        float y=m.y+.01-3.2*m.x*m.x;
+        if(abs(m.x)<.115&&m.y<.025&&y>-.07+0.*m.x){if(m.y<.03)c=white;if(m.y<-.025&&abs(m.x)<.07)c=tongue;}
+        if(abs(m.x)<.115&&m.y>.025)c=c;
+    }else if(mood==2){
+        float d=length(m*vec2(1.,.8));
+        if(d<.058)c=white;if(d<.04)c=tongue;
+    }else if(mood==6){
+        if(abs(m.y-.02+3.*m.x*m.x)<.012&&abs(m.x)<.075)c=white;
+    }else if(mood==3){
+        if(abs(m.y-.6*m.x-.0)<.012&&m.x>-.06&&m.x<.08)c=white;
+    }else{
+        if(abs(m.y)<.012&&abs(m.x)<.06)c=white;
+    }
+    return c;
+}
 vec3 expression(vec2 p,vec3 c,float who){
     vec2 q=vec2(abs(p.x),p.y);
     bool mayor=who==4.;
@@ -178,6 +214,7 @@ vec3 beanClothes(float who){
         if(Q.y<.175)base=vec3(.708,.255,.128);
         if(Q.y<.15&&abs(Q.x)<.084&&Q.z>0.)base=trim;
     }
-    if(who==16.&&(Q.y<.122||Q.y>.9))base=trim;
+    if((who==16.||who==17.)&&(Q.y<.122||Q.y>.9))base=trim;
+    if(who==17.&&Q.z>0.&&abs(Q.x)<.24&&Q.y>.2&&Q.y<.44)base=mix(base,trim,.0)*.86;
     return base;
 }

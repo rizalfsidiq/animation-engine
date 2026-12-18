@@ -28,6 +28,7 @@ vec3 face(vec3 V,vec3 n,float nv){
         if(abs(p.y+.044)<.012)c=vec3(.996,.642,.156);
     }
     if(Q.z>.05){
+        if(v==17.)return hoodFace(p,c);
         if(v>=13.)return beanFace(p,c,v);
         if(v>=3.)return expression(p,c,v);
         vec2 g=q-vec2(.141,-.04);

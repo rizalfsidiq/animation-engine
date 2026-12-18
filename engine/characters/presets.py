@@ -18,6 +18,7 @@ _STYLES = (
     "knit",
     "swept",
     "plain",
+    "hood",
 )
 _EXPRESSIONS = ("neutral", "smile", "surprised", "squint", "determined", "blink", "sad")
 
@@ -57,36 +58,18 @@ skier, guest, fur, gunner, mayor, owner, waiter, baker, driver, flat, bowler, br
     CharacterSpec(name, name, expression="neutral") for name in _STYLES[:12]
 ]
 
-# Nara: maskot channel (fakta & sains). Ungu-emas, rambut disisir, selempang emas, selalu penasaran.
-nara = CharacterSpec(
-    "Nara",
-    "swept",
-    skin="#ffe0c2",
-    body="#5b2d8e",
-    clothes="#f2b632",
-    hair="#2a1838",
-    hat="#f2b632",
-    ratio=1.07,
-    band=(1.03, 1.11),
-)
+# Channel cast in the house "hood" style: a plain dark head with big white eyes, a hoodie and thick limbs.
+# Hoodie = body + hood (hair) colour, drawstrings = hat colour. Each character keeps one hoodie colour.
+_HEAD = dict(skin="#0d0b12", cheek="#0d0b12", ratio=1.05, band=(1.01, 1.09))
 
-# Channel cast around Nara (own names and looks, not the NoCodeHack trio).
-# Bimo: the doubter. Deadpan joker in a coral knit hat.
-bimo = CharacterSpec(
-    "Bimo", "knit", skin="#e8b48a", body="#1f8a70", clothes="#fff0ca", hat="#ff6f59",
-    ratio=1.07, band=(1.03, 1.11), expression="neutral",
-)
-# Raka: the rival. Confident, sensible-looking, bald, brick red with dark trim.
-raka = CharacterSpec(
-    "Raka", "plain", skin="#f2c9a0", body="#b8322a", clothes="#2b2b3a",
-    ratio=1.06, band=(1.02, 1.10), expression="smile",
-)
+# Nara: the channel mascot (facts & science). Purple hoodie, gold drawstrings, calm and curious.
+nara = CharacterSpec("Nara", "hood", body="#5b2d8e", clothes="#f2b632", hair="#4a2378", hat="#f2b632", **_HEAD)
+# Bimo: the doubter. Teal hoodie, coral strings, deadpan.
+bimo = CharacterSpec("Bimo", "hood", body="#1f8a70", clothes="#ff6f59", hair="#176a56", hat="#ff6f59",
+                     expression="neutral", **_HEAD)
+# Raka: the rival. Brick red hoodie, charcoal strings, confident.
+raka = CharacterSpec("Raka", "hood", body="#b8322a", clothes="#2b2b3a", hair="#8e2620", hat="#e9e4da", **_HEAD)
 # Sari and Odi: villagers.
-sari = CharacterSpec(
-    "Sari", "swept", skin="#ffe3cc", body="#3d7ad6", clothes="#ffd34d", hair="#c46a2b",
-    ratio=1.08, band=(1.04, 1.12),
-)
-odi = CharacterSpec(
-    "Odi", "curl", skin="#d9a477", body="#6b8f2a", clothes="#f4e3c1", hair="#2a1d14",
-    ratio=1.06, band=(1.02, 1.10), expression="neutral",
-)
+sari = CharacterSpec("Sari", "hood", body="#3d7ad6", clothes="#ffd34d", hair="#2f5fa8", hat="#ffd34d", **_HEAD)
+odi = CharacterSpec("Odi", "hood", body="#6b8f2a", clothes="#f4e3c1", hair="#56731f", hat="#f4e3c1",
+                    expression="neutral", **_HEAD)

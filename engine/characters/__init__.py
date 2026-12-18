@@ -83,10 +83,27 @@ def _skull(m, head, H, who, spec, slot):
     m.add(p @ H.T + head, 4, slot, uv=uv)
 
 
-def mitten(m, hand, elbow, d, B):
+def _hood(m, head, H, slot, t):
+    """A hoodie hood around the back of the head (hair colour) with two drawstrings (hat colour)."""
+    th = np.linspace(0.02, 0.62 * pi, 14)[:, None]
+    ph = np.linspace(-0.6 * pi, 0.6 * pi, 30)[None, :]
+    r = 0.585 + 0.03 * np.cos(ph)
+    q = np.stack((r * np.sin(th) * np.sin(ph), 0.02 + 0.6 * np.cos(th) + 0 * ph, -r * np.sin(th) * np.cos(ph) - 0.06), -1)
+    m.add(q @ H.T + head, 6, slot, uv=q, closed=False)
+    rim = q[:, [0, -1]]
+    for k in (0, 1):
+        for a, b in zip(rim[:-1, k], rim[1:, k]):
+            m.rod(head + H @ a, head + H @ b, 0.045, 6, slot, 8)
+    for d in (-1, 1):
+        top = head + H @ V(0.17 * d, -0.48, 0.28)
+        m.rod(top, top + H @ V(0.02 * d, -0.34, 0.06 + 0.02 * sin(t * 3 + d)), 0.018, 7, slot, 6)
+        m.ball(top + H @ V(0.02 * d, -0.36, 0.07), 0.032, 7, slot, n=8, m=6)
+
+
+def mitten(m, hand, elbow, d, B, scale=1.0):
     arm = unit(hand - elbow)
-    m.ball(hand, 0.083, 8, 2)
-    m.ball(hand + B[:, 0] * (-0.064 * d) + B[:, 2] * 0.039, 0.042, 8, 2, n=10, m=7)
+    m.ball(hand, 0.083 * scale, 8, 2)
+    m.ball(hand + B[:, 0] * (-0.064 * d) + B[:, 2] * 0.039, 0.042 * scale, 8, 2, n=10, m=7)
     m.ball(hand - 0.072 * arm, (0.071, 0.024, 0.071), 11, 1, align(arm), 12, 7)
 
 
@@ -254,6 +271,8 @@ def pose(
             )
     elif who == 16:
         pass
+    elif who == 17:
+        _hood(m, head, H, slot, t)
     elif who <= 2:
         _winter(m, head, H, who, slot)
     elif who == 4:
@@ -434,7 +453,7 @@ def pose(
         knee = (thigh + ankle) * 0.5 + A @ V(
             0.033 * d, 0, 0.081 + max(0.0, L - np.linalg.norm(thigh - ankle)) * 0.59
         )
-        m.leg(ankle, knee, thigh, d)
+        m.leg(ankle, knee, thigh, d, 0.06 if who == 17 else 0.029)
         if who == 4:
             m.ball((foot + toe) / 2 + up * 0.089, (0.123, 0.058, 0.21), 15, 4, footA @ rot(d * 0.31), 17, 11)
             m.ball(toe + up * 0.144, 0.073, 7, slot)
@@ -452,6 +471,6 @@ def pose(
             else body(d * (w + 0.136), 0.036 + 0.05 * sin(5 * t + d), 0.094)
         )
         bend = V(0.108 * d, -0.18 if hand[1] > hip[1] + 0.3 else -0.02, -0.127)
-        m.leg(sh, (sh + hand) / 2 + B @ bend, hand, d, 0.032)
-        mitten(m, hand, sh, d, B)
+        m.leg(sh, (sh + hand) / 2 + B @ bend, hand, d, 0.055 if who == 17 else 0.032)
+        mitten(m, hand, sh, d, B, 1.35 if who == 17 else 1.0)
     return head, H
