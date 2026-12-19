@@ -119,10 +119,11 @@ def _contacts(scene, shot, frames):
     return rows
 
 
-def _motion(video, fps, threshold=1.0, longest=12):
+def _motion(video, fps, threshold=0.8, longest=12):
     """Frozen-picture check: mean |frame - previous frame| on a 180x320 grey copy, caption band masked.
 
-    Below `threshold` grey levels only grain and snow move, so the viewer sees a still picture. A run of
+    Below `threshold` grey levels only grain and snow move, so the viewer sees a still picture (measured: truly still
+    frames sit at 0.55-0.75, a 0.15 %/frame camera creep at 0.85+). A run of
     `longest` or more such frames (0.4 s at 30 fps) fails: every hold needs a creeping camera or an acting beat."""
     cap = cv.VideoCapture(str(video))
     prev, diff = None, []

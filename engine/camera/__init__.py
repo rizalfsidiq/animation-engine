@@ -19,6 +19,7 @@ class Shot:
     rush: tuple = ()
     rim: float = 1.0
     creep: float = 0.0
+    creep_max: float = 0.29
     kicks: tuple = ()
     spline: object = field(init=False, repr=False)
 
@@ -45,13 +46,15 @@ class Shot:
         a = np.atleast_2d(a)
         tt = np.atleast_1d(np.asarray(t, dtype=float))
         if self.creep:
-            # Push in only while the keyed camera is nearly still (eye speed well under 0.6 units/s), and stop
-            # once the lens has narrowed by 25 %, so long shots keep their framing.
+            # Push in only while the keyed view is nearly still on screen (under ~5 % of the view per second), and stop
+            # once the lens has narrowed by creep_max (0.29 = 25 %), so long shots keep their framing.
             grid = np.arange(self.start, max(float(tt.max()), self.start) + 2 / fps, 1 / fps)
-            speed = np.linalg.norm(self.spline(grid, 1)[:, :3], axis=1)
-            still = 1 / (1 + (speed / 0.6) ** 2)
+            # Screen speed: eye speed over the distance to the subject, plus how fast the view direction turns.
+            path, rate = self.spline(grid), self.spline(grid, 1)
+            speed = np.linalg.norm(rate[:, :3], axis=1) / np.maximum(path[:, 6], 1e-3) + np.linalg.norm(rate[:, 3:6], axis=1)
+            still = 1 / (1 + (speed / 0.05) ** 2)
             pushed = np.concatenate([[0.0], np.cumsum(still[:-1]) / fps]) * self.creep
-            amount = np.minimum(np.interp(tt, grid, pushed), 0.29)
+            amount = np.minimum(np.interp(tt, grid, pushed), self.creep_max)
             lens = np.tan(np.deg2rad(a[:, 7] / 2)) * np.exp(-amount)
             a[:, 7] = np.rad2deg(2 * np.arctan(lens))
         for k in self.kicks:
