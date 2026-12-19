@@ -3,10 +3,15 @@ vec3 hoodFace(vec2 p,vec3 c){
     vec2 q=vec2(abs(p.x),p.y);
     float side=sign(p.x);
     vec3 white=vec3(1.25,1.25,1.3),pupilInk=vec3(.035,.03,.05),tongue=vec3(.96,.42,.55);
-    // Each character blinks on its own clock (phase from its cast index).
-    float bl=fract(sec*.29+palette[slot].z*.371);
-    bool blink=mood==5||(mood!=2&&bl<.03);
+    // Blinks at irregular gaps of about 0.3-2.4 s, each 4 frames long: half, shut, shut, half (measured on
+    // cartoon shorts). Every character runs its own random clock, seeded by its cast index.
+    float ph=palette[slot].z*.371,x=sec/1.35+ph,cell=floor(x);
+    float at=fract(sin(cell*12.9898+ph*78.233)*43758.5453)*(1.35-.2);
+    float bf=floor((fract(x)*1.35-at)*30.);
+    bool halfLid=mood!=2&&(bf==0.||bf==3.);
+    bool blink=mood==5||(mood!=2&&(bf==1.||bf==2.));
     float open=blink?.08:mood==2?1.18:mood==3?.5:mood==6?.88:1.;
+    if(halfLid)open*=.45;
     vec2 e=(q-vec2(.158,.02))/vec2(.122,.142*open);
     float lid=mood==4?.42:mood==0?.62:mood==3?.25:2.;
     float lidLine=.142*open*(lid-1.)+.25*(q.x-.158)*(mood==4?1.:mood==6?-1.:0.);

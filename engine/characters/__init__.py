@@ -228,11 +228,11 @@ def pose(
     if talk > 0:
         m.talk[slot] = max(m.talk.get(slot, 0.0), float(talk))
     if who == 17:
-        # Hood style never stands frozen: slow head drift, breathing nods, and a nod on the beat while talking.
+        # Hood style: a barely visible breath when idle (holds stay calm; the camera creep keeps them alive),
+        # and nods on the beat while talking. Acting comes from expression and gesture beats in the scene.
         ph = sum(map(ord, id or spec.name)) % 97 * 0.37
-        turn = turn + 0.07 * sin(0.83 * t + ph) + 0.035 * sin(2.1 * t + 2 * ph) + 0.05 * speaking * sin(2.7 * t + ph)
-        nod = nod + 0.035 * sin(1.27 * t + ph) + 0.06 * speaking * sin(5.3 * t + ph) + 0.05 * talk
-        lean = lean + 0.02 * sin(0.61 * t + ph)
+        turn = turn + 0.015 * sin(0.83 * t + ph) + 0.05 * speaking * sin(2.7 * t + ph)
+        nod = nod + 0.012 * sin(1.27 * t + ph) + 0.06 * speaking * sin(5.3 * t + ph) + 0.05 * talk
     o = np.asarray(o)
     A = rot(yaw)
     B = A @ roll(bank) @ tilt(lean)
@@ -512,7 +512,7 @@ def pose(
         )
         if who == 17 and (hands is None or hands[i] is None):
             ph = sum(map(ord, id or spec.name)) % 97 * 0.37
-            hand = hand + B @ V(0.03 * sin(1.1 * t + ph + d), 0.04 * sin(1.7 * t + ph * d), 0.05 * sin(0.8 * t + d))
+            hand = hand + B @ V(0.008 * sin(1.1 * t + ph + d), 0.01 * sin(1.7 * t + ph * d), 0.01 * sin(0.8 * t + d))
             if speaking > 0 and d == 1:
                 talkhand = body(d * (w + 0.22), 0.5 + 0.1 * sin(3.1 * t + ph), 0.38 + 0.06 * sin(2.3 * t))
                 hand = lerp(hand, talkhand, speaking)

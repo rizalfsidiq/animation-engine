@@ -18,6 +18,8 @@ class Shot:
     fast: tuple = ()
     rush: tuple = ()
     rim: float = 1.0
+    creep: float = 0.0
+    kicks: tuple = ()
     spline: object = field(init=False, repr=False)
 
     def __post_init__(self):
@@ -30,6 +32,33 @@ class Shot:
                 raise ValueError("Aim away from the vertical camera axis and use 0 < FOV < 180")
             rows.append([t, *p, *unit(d), np.linalg.norm(d), f, b[0] if b else 0])
         self.spline = smooth(rows, self.sd)
+
+
+    def camera(self, t, fps=30):
+        """The keyed camera plus two finishing touches that keep a hold alive.
+
+        creep: a slow push-in, the lens narrowing by `creep` per second from the shot start (0.045 = 0.15 %/frame).
+        kicks: impact shakes at these times; the view jumps sideways and flips sign every frame, gone in 7 frames.
+        Neither changes the keyed path the camera check measures."""
+        a = np.array(self.spline(t), dtype=float)
+        one = a.ndim == 1
+        a = np.atleast_2d(a)
+        tt = np.atleast_1d(np.asarray(t, dtype=float))
+        if self.creep:
+            lens = np.tan(np.deg2rad(a[:, 7] / 2)) * np.exp(-self.creep * np.maximum(tt - self.start, 0))
+            a[:, 7] = np.rad2deg(2 * np.arctan(lens))
+        for k in self.kicks:
+            n = np.floor((tt - k) * fps)
+            live = (n >= 0) & (n < 7)
+            if not live.any():
+                continue
+            amp = np.where(live, (1 - n / 7) * np.where(n % 2 == 0, 1.0, -1.0), 0.0)
+            for i in np.nonzero(live)[0]:
+                d = unit(a[i, 3:6])
+                right = unit(np.cross(d, up))
+                a[i, :3] += (right * 0.7 + np.cross(right, d) * 0.5) * 0.0025 * a[i, 6] * amp[i]
+                a[i, 8] += 0.3 * amp[i]
+        return a[0] if one else a
 
 
 def project(a):

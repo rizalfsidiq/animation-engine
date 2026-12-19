@@ -168,7 +168,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         _set_uniform(self.model, solar=self.solar.T)
 
     def _exposure(self, t, weight):
-        eye, basis, lens, vp, focus = project(self.current.spline(t))
+        eye, basis, lens, vp, focus = project(self.current.camera(t, self.scene.fps))
         m = self.scene.geometry(t, eye, self.current)
         geom, flakes, soles = m.pack(), m.air.pack(), m.soles[:20]
         pads = np.zeros((40, 3), "f4")

@@ -89,7 +89,7 @@ def _contacts(scene, shot, frames):
     rows = []
     for f in frames:
         t = f / scene.fps
-        eye, B, _, vp, _ = project(shot.spline(t))
+        eye, B, _, vp, _ = project(shot.camera(t))
         m = scene.geometry(t, eye, shot)
         for actor, side, plant, heel, toe in m.contacts:
             key = (actor, side, plant)
@@ -117,6 +117,46 @@ def _contacts(scene, shot, frames):
                 )
             )
     return rows
+
+
+def _motion(video, fps, threshold=1.0, longest=12):
+    """Frozen-picture check: mean |frame - previous frame| on a 180x320 grey copy, caption band masked.
+
+    Below `threshold` grey levels only grain and snow move, so the viewer sees a still picture. A run of
+    `longest` or more such frames (0.4 s at 30 fps) fails: every hold needs a creeping camera or an acting beat."""
+    cap = cv.VideoCapture(str(video))
+    prev, diff = None, []
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            g = cv.resize(cv.cvtColor(frame, cv.COLOR_BGR2GRAY), (180, 320), interpolation=cv.INTER_AREA)
+            g = g.astype(np.float32)
+            g[186:250] = 0
+            if prev is not None:
+                diff.append(float(np.abs(g - prev).mean()))
+            prev = g
+    finally:
+        cap.release()
+    spans, start = [], None
+    for i, d in enumerate(diff + [np.inf]):
+        if d < threshold and start is None:
+            start = i
+        elif d >= threshold and start is not None:
+            if i - start >= longest:
+                spans.append(dict(start_s=round((start + 1) / fps, 2), end_s=round((i + 1) / fps, 2), frames=i - start))
+            start = None
+    still = float(np.mean(np.array(diff) < threshold)) if diff else 0.0
+    worst = max((x["frames"] for x in spans), default=0)
+    ok = _report(
+        "motion",
+        "frozen",
+        not spans,
+        f"still {100 * still:.1f}% of frames, {len(spans)} holds of {longest}+ f (longest {worst} f)"
+        + "".join(f"\n        {x['start_s']:.2f}-{x['end_s']:.2f} s ({x['frames']} f)" for x in spans),
+    )
+    return dict(still_pct=100 * still, holds=spans, threshold=threshold, longest=longest, passed=ok)
 
 
 def _save(path, data):
@@ -172,6 +212,9 @@ def check(renderer, dest, video=None):
     )
     data["feet"] = dict(max_px=peak, samples=len(rows), held=held, passed=ok)
     _save(dest / "feet.json", dict(**data["feet"], contacts=rows))
+    if video:
+        data["motion"] = _motion(video, scene.fps)
+        ok = ok and data["motion"]["passed"]
     data["passed"] = ok and all(
         r["passed"] for group in ("head", "rim", "camera") for r in data[group].values()
     )
