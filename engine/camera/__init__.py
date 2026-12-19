@@ -37,7 +37,7 @@ class Shot:
     def camera(self, t, fps=30):
         """The keyed camera plus two finishing touches that keep a hold alive.
 
-        creep: a slow push-in, the lens narrowing by `creep` per second from the shot start (0.045 = 0.15 %/frame).
+        creep: a slow push-in while the camera holds, the lens narrowing by `creep` per held second (0.045 = 0.15 %/frame).
         kicks: impact shakes at these times; the view jumps sideways and flips sign every frame, gone in 7 frames.
         Neither changes the keyed path the camera check measures."""
         a = np.array(self.spline(t), dtype=float)
@@ -45,7 +45,14 @@ class Shot:
         a = np.atleast_2d(a)
         tt = np.atleast_1d(np.asarray(t, dtype=float))
         if self.creep:
-            lens = np.tan(np.deg2rad(a[:, 7] / 2)) * np.exp(-self.creep * np.maximum(tt - self.start, 0))
+            # Push in only while the keyed camera is nearly still (eye speed well under 0.6 units/s), and stop
+            # once the lens has narrowed by 25 %, so long shots keep their framing.
+            grid = np.arange(self.start, max(float(tt.max()), self.start) + 2 / fps, 1 / fps)
+            speed = np.linalg.norm(self.spline(grid, 1)[:, :3], axis=1)
+            still = 1 / (1 + (speed / 0.6) ** 2)
+            pushed = np.concatenate([[0.0], np.cumsum(still[:-1]) / fps]) * self.creep
+            amount = np.minimum(np.interp(tt, grid, pushed), 0.29)
+            lens = np.tan(np.deg2rad(a[:, 7] / 2)) * np.exp(-amount)
             a[:, 7] = np.rad2deg(2 * np.arctan(lens))
         for k in self.kicks:
             n = np.floor((tt - k) * fps)
